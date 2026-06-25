@@ -80,7 +80,7 @@ class MarkovChain:
                 predicted_state["red" if j < 5 else "blue"] += max_keys  # 如果有多个状态出现频率相同，返回所有这些状态
             else:
                 # 如果没有足够的信息，可以随机选择或使用默认值
-                predicted_state["red" if j < 5 else "blue"].append(0)  # 这里使用0作为默认值，表示无法预测
+                predicted_state["red" if j < 5 else "blue"].append("0")  # 这里使用0作为默认值，表示无法预测
         predicted_state["red"] = list(set(predicted_state["red"]))
         predicted_state["blue"] = list(set(predicted_state["blue"]))
         return predicted_state

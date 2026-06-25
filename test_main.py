@@ -2,6 +2,16 @@ from publicTool import *
 import sys
 import primary_markov
 
+#计算第一个数组的数字在第二个数组中出现的概率
+def calcularRete(deskList, srcList):
+    if len(srcList) == 0:
+        return -1
+    count = 0
+    for desk in deskList:
+        if desk in srcList:
+            count += 1
+
+    return count / len(srcList) * 100
 # 主函数入口
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "getNewData":
@@ -68,12 +78,44 @@ def main():
     primary_markovEntity.SetTransition_matrix(Transition_matrix)
 
     #使用最新转移矩阵输入一遍历史数据验证
-    primary_markovEntity.Analyse_History_Data(processDisplay=False, resultDisplay=True)
+    primary_markovEntity.Analyse_History_Data(processDisplay=False, resultDisplay=False)
 
     #预测下一期可能出现的数字
-    predicted_state = primary_markovEntity.predict_nextState(["04","11","12","13","25","04","08"])
+    cardidaList = [
+        # ["04","11","12","13","25","04","08"],
+        # ["10","13","19","21","30","04","05"],
+        # ["06","16","18","19","28","07","11"],
+        # ["03","11","12","21","22","06","10"],
+        # ["12","19","21","24","29","03","10"],
+        # ["04","05","15","21","32","02","11"]
+    ]
+    with open("history.csv", "r", encoding="utf-8") as f:
+        reader = csv.reader(f)
+        next(reader)
+        # countfile = 0
+        for row in reader:
+            cardidaList.append(row[1:])
+            # countfile += 1
+            # if countfile >= 100:
+            #     break
+    cardidaList.reverse()
+    for i in range(len(cardidaList)):
+        gailRed = 0
+        gailblue = 0
+        predicted_state = primary_markovEntity.predict_nextState(cardidaList[i])
+        predicted_state["red"] = sorted(predicted_state["red"])
+        predicted_state["blue"] = sorted(predicted_state["blue"])
 
-    print(predicted_state)
+        if i + 1 == len(cardidaList):
+            print(predicted_state)
+            continue
+        gailRed = calcularRete(predicted_state["red"], cardidaList[i+1][:5])
+        gailblue = calcularRete(predicted_state["blue"], cardidaList[i+1][5:])
+
+        if gailRed >= 80 and gailblue == 100:
+
+            print(i, f"概率red：{gailRed}, 概率blue：{gailblue}")
+    
     
 
 main()
